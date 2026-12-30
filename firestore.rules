@@ -1,0 +1,261 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared security primitives
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isNullableCharge(val) {
+      return val == null || (val is number && val >= 0 && val <= 100000000);
+    }
+
+    function isNullableTotal(val) {
+      return val == null || (val is number && val >= 0 && val <= 10000000000);
+    }
+
+    function isValidComparison(data, userId) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.itemName is string
+        && data.itemName.size() >= 1
+        && data.itemName.size() <= 120
+        && data.requiredQty is number
+        && data.requiredQty > 0
+        && data.requiredQty <= 10000000
+        && data.unit is string
+        && data.unit.size() >= 1
+        && data.unit.size() <= 32
+        && data.supplierCount is number
+        && data.supplierCount >= 0
+        && data.supplierCount <= 30
+        && data.confirmedCount is number
+        && data.confirmedCount >= 0
+        && data.confirmedCount <= data.supplierCount
+        && data.recommendedSupplier is string
+        && data.recommendedSupplier.size() <= 120
+        && isNullableTotal(data.recommendedTotal)
+        && data.hasWarning is bool
+        && data.recommendationSentence is string
+        && data.recommendationSentence.size() <= 400
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidQuote(data, userId, comparisonId) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.comparisonId is string
+        && isValidId(data.comparisonId)
+        && data.comparisonId == comparisonId
+        && data.supplierName is string
+        && data.supplierName.size() >= 1
+        && data.supplierName.size() <= 120
+        && data.packSize is number
+        && data.packSize > 0
+        && data.packSize <= 10000000
+        && data.pricePerPack is number
+        && data.pricePerPack >= 0
+        && data.pricePerPack <= 100000000
+        && isNullableCharge(data.deliveryCharge)
+        && isNullableCharge(data.taxAmount)
+        && data.minOrderPacks is number
+        && data.minOrderPacks >= 1
+        && data.minOrderPacks <= 1000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isParentComparisonOwner(userId, comparisonId) {
+      return get(/databases/$(database)/documents/users/$(userId)/comparisons/$(comparisonId)).data.ownerId == request.auth.uid;
+    }
+
+    function isParentComparisonOwnerAfter(userId, comparisonId) {
+      return getAfter(/databases/$(database)/documents/users/$(userId)/comparisons/$(comparisonId)).data.ownerId == request.auth.uid;
+    }
+
+    match /users/{userId}/comparisons/{comparisonId} {
+      allow get: if isSignedIn()
+        && isValidId(userId)
+        && isValidId(comparisonId)
+        && request.auth.uid == userId
+        && existing().ownerId == request.auth.uid;
+
+      allow list: if isSignedIn()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidId(comparisonId)
+        && request.auth.uid == userId
+        && incoming().keys().hasAll([
+          'ownerId',
+          'itemName',
+          'requiredQty',
+          'unit',
+          'supplierCount',
+          'confirmedCount',
+          'recommendedSupplier',
+          'recommendedTotal',
+          'hasWarning',
+          'recommendationSentence',
+          'createdAt',
+          'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'ownerId',
+          'itemName',
+          'requiredQty',
+          'unit',
+          'supplierCount',
+          'confirmedCount',
+          'recommendedSupplier',
+          'recommendedTotal',
+          'hasWarning',
+          'recommendationSentence',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidComparison(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidId(comparisonId)
+        && request.auth.uid == userId
+        && existing().ownerId == request.auth.uid
+        && isValidComparison(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'itemName',
+          'requiredQty',
+          'unit',
+          'supplierCount',
+          'confirmedCount',
+          'recommendedSupplier',
+          'recommendedTotal',
+          'hasWarning',
+          'recommendationSentence',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidId(comparisonId)
+        && request.auth.uid == userId
+        && existing().ownerId == request.auth.uid;
+
+      match /quotes/{quoteId} {
+        allow get: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(comparisonId)
+          && isValidId(quoteId)
+          && request.auth.uid == userId
+          && existing().ownerId == request.auth.uid
+          && isParentComparisonOwner(userId, comparisonId);
+
+        allow list: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(comparisonId)
+          && request.auth.uid == userId
+          && existing().ownerId == request.auth.uid
+          && isParentComparisonOwner(userId, comparisonId);
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(comparisonId)
+          && isValidId(quoteId)
+          && request.auth.uid == userId
+          && incoming().keys().hasAll([
+            'ownerId',
+            'comparisonId',
+            'supplierName',
+            'packSize',
+            'pricePerPack',
+            'deliveryCharge',
+            'taxAmount',
+            'minOrderPacks',
+            'createdAt',
+            'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId',
+            'comparisonId',
+            'supplierName',
+            'packSize',
+            'pricePerPack',
+            'deliveryCharge',
+            'taxAmount',
+            'minOrderPacks',
+            'createdAt',
+            'updatedAt'
+          ])
+          && isValidQuote(incoming(), userId, comparisonId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isParentComparisonOwnerAfter(userId, comparisonId);
+
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(comparisonId)
+          && isValidId(quoteId)
+          && request.auth.uid == userId
+          && existing().ownerId == request.auth.uid
+          && isValidQuote(incoming(), userId, comparisonId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().comparisonId == existing().comparisonId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'supplierName',
+            'packSize',
+            'pricePerPack',
+            'deliveryCharge',
+            'taxAmount',
+            'minOrderPacks',
+            'updatedAt'
+          ])
+          && isParentComparisonOwner(userId, comparisonId);
+
+        allow delete: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(comparisonId)
+          && isValidId(quoteId)
+          && request.auth.uid == userId
+          && existing().ownerId == request.auth.uid
+          && isParentComparisonOwner(userId, comparisonId);
+      }
+    }
+  }
+}

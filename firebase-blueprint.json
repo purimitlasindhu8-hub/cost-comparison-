@@ -1,0 +1,159 @@
+{
+  "entities": {
+    "Comparison": {
+      "title": "Comparison",
+      "description": "A saved supplier total-cost comparison for a single required item.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who owns this comparison.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "itemName": {
+          "type": "string",
+          "description": "Name of the item being purchased.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "requiredQty": {
+          "type": "number",
+          "description": "Required quantity of the item (greater than 0)."
+        },
+        "unit": {
+          "type": "string",
+          "description": "Unit of measure (e.g., boxes, kg, pcs).",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "supplierCount": {
+          "type": "number",
+          "description": "Number of supplier quotations in the quotes subcollection."
+        },
+        "confirmedCount": {
+          "type": "number",
+          "description": "Number of quotations with both delivery and tax confirmed."
+        },
+        "recommendedSupplier": {
+          "type": "string",
+          "description": "Name of the lowest-cost confirmed supplier, or empty string when none.",
+          "maxLength": 120
+        },
+        "recommendedTotal": {
+          "type": "number",
+          "description": "Total cost in INR of the recommended supplier, or null when none."
+        },
+        "hasWarning": {
+          "type": "boolean",
+          "description": "Whether an unconfirmed quote could still beat the recommended option."
+        },
+        "recommendationSentence": {
+          "type": "string",
+          "description": "Plain-English one-sentence explanation of the recommendation.",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the comparison was first saved."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the comparison was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "itemName",
+        "requiredQty",
+        "unit",
+        "supplierCount",
+        "confirmedCount",
+        "recommendedSupplier",
+        "hasWarning",
+        "recommendationSentence",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SupplierQuote": {
+      "title": "SupplierQuote",
+      "description": "A single supplier quotation inside a comparison.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "comparisonId": {
+          "type": "string",
+          "description": "Parent comparison document ID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "supplierName": {
+          "type": "string",
+          "description": "Supplier name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "packSize": {
+          "type": "number",
+          "description": "Units per pack (greater than 0)."
+        },
+        "pricePerPack": {
+          "type": "number",
+          "description": "Price per pack in INR (>= 0)."
+        },
+        "deliveryCharge": {
+          "type": "number",
+          "description": "Delivery charge in INR (>= 0), or null if not confirmed."
+        },
+        "taxAmount": {
+          "type": "number",
+          "description": "Tax amount in INR (>= 0), or null if not confirmed."
+        },
+        "minOrderPacks": {
+          "type": "number",
+          "description": "Minimum order quantity in packs (>= 1)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the quote was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the quote was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "comparisonId",
+        "supplierName",
+        "packSize",
+        "pricePerPack",
+        "deliveryCharge",
+        "taxAmount",
+        "minOrderPacks",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/comparisons/{comparisonId}": {
+      "schema": { "$ref": "#/entities/Comparison" },
+      "description": "Comparisons saved by a signed-in user."
+    },
+    "/users/{userId}/comparisons/{comparisonId}/quotes/{quoteId}": {
+      "schema": { "$ref": "#/entities/SupplierQuote" },
+      "description": "Supplier quotations belonging to a saved comparison."
+    }
+  }
+}

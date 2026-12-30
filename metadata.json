@@ -1,0 +1,6 @@
+{
+  "name": "True Cost Compare",
+  "description": "Compare supplier quotations by total landed cost including pack sizes, minimum orders, delivery, and tax — never just unit price.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
