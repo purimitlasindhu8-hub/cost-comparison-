@@ -23,13 +23,13 @@ export function ItemRequirementsBar({
   return (
     <section
       aria-label="Purchase requirement"
-      className="bg-white border border-[#E5E7EB] rounded-xl p-5 sm:p-6"
+      className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-5 sm:p-6 transition-colors"
     >
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 items-start">
         <div className="md:col-span-6">
           <label
             htmlFor="item-name-input"
-            className="block text-sm font-medium text-[#374151] mb-1.5"
+            className="block text-sm font-medium text-[var(--text-secondary)] mb-1.5"
           >
             Item name
           </label>
@@ -41,7 +41,7 @@ export function ItemRequirementsBar({
             maxLength={FIELD_LIMITS.itemNameMax}
             onChange={(e) => onItemNameChange(e.target.value)}
             placeholder="e.g. A4 Copier Paper, Corrugated Boxes"
-            className="w-full h-11 px-3.5 text-[15px] text-[#111827] bg-white border border-[#D1D5DB] rounded-lg placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#0F4C5C]/25 focus:border-[#0F4C5C] transition-colors"
+            className="w-full h-11 px-3.5 text-[15px] text-[var(--text-primary)] bg-[var(--bg-input)] border border-[var(--border-strong)] rounded-lg placeholder:text-[var(--text-placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-ring)] focus:border-[var(--accent-text)] transition-colors"
           />
           <datalist id="related-items-list">
             {RELATED_ITEM_NAMES.map((name) => (
@@ -53,7 +53,7 @@ export function ItemRequirementsBar({
         <div className="md:col-span-3">
           <label
             htmlFor="required-qty-input"
-            className="block text-sm font-medium text-[#374151] mb-1.5"
+            className="block text-sm font-medium text-[var(--text-secondary)] mb-1.5"
           >
             Required quantity
           </label>
@@ -68,14 +68,14 @@ export function ItemRequirementsBar({
             aria-describedby={qtyError ? 'required-qty-error' : undefined}
             onChange={(e) => onRequiredQtyChange(e.target.value)}
             placeholder="e.g. 130"
-            className={`w-full h-11 px-3.5 text-[15px] font-mono tabular-nums text-[#111827] bg-white border rounded-lg placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 transition-colors ${
+            className={`w-full h-11 px-3.5 text-[15px] font-mono tabular-nums text-[var(--text-primary)] bg-[var(--bg-input)] border rounded-lg placeholder:text-[var(--text-placeholder)] focus:outline-none focus:ring-2 transition-colors ${
               qtyError
-                ? 'border-[#DC2626] focus:ring-[#DC2626]/20 focus:border-[#DC2626]'
-                : 'border-[#D1D5DB] focus:ring-[#0F4C5C]/25 focus:border-[#0F4C5C]'
+                ? 'border-[var(--danger-input)] focus:ring-[var(--danger-ring)] focus:border-[var(--danger-input)]'
+                : 'border-[var(--border-strong)] focus:ring-[var(--accent-ring)] focus:border-[var(--accent-text)]'
             }`}
           />
           {qtyError && (
-            <p id="required-qty-error" className="mt-1.5 text-xs text-[#B91C1C]">
+            <p id="required-qty-error" className="mt-1.5 text-xs text-[var(--danger-text)]">
               {qtyError}
             </p>
           )}
@@ -84,7 +84,7 @@ export function ItemRequirementsBar({
         <div className="md:col-span-3">
           <label
             htmlFor="unit-input"
-            className="block text-sm font-medium text-[#374151] mb-1.5"
+            className="block text-sm font-medium text-[var(--text-secondary)] mb-1.5"
           >
             Unit
           </label>
@@ -96,7 +96,7 @@ export function ItemRequirementsBar({
             maxLength={FIELD_LIMITS.unitMax}
             onChange={(e) => onUnitChange(e.target.value)}
             placeholder="e.g. boxes, kg, pcs"
-            className="w-full h-11 px-3.5 text-[15px] text-[#111827] bg-white border border-[#D1D5DB] rounded-lg placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#0F4C5C]/25 focus:border-[#0F4C5C] transition-colors"
+            className="w-full h-11 px-3.5 text-[15px] text-[var(--text-primary)] bg-[var(--bg-input)] border border-[var(--border-strong)] rounded-lg placeholder:text-[var(--text-placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-ring)] focus:border-[var(--accent-text)] transition-colors"
           />
           <datalist id="common-units-list">
             {COMMON_UNITS.map((u) => (

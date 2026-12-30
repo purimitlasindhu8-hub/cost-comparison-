@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import { Bookmark, FilePlus2, Plus, CheckCircle2, AlertCircle } from 'lucide-react';
-import { auth, signInWithGoogle, signOutUser, testConnection } from './lib/firebase';
+import { Bookmark, FilePlus2, Plus, CheckCircle2, AlertCircle, X } from 'lucide-react';
+import {
+  auth,
+  getAuthErrorMessage,
+  signInWithGoogle,
+  signOutUser,
+  testConnection,
+} from './lib/firebase';
 import {
   buildComparisonSummary,
   deleteCloudComparison,
@@ -21,13 +27,25 @@ import type {
 import { analyzeComparison } from './utils/costCalc';
 import { generateId } from './utils/format';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { Header, type ActiveView } from './components/Header';
+import { Header, type ActiveView, type ThemeMode } from './components/Header';
 import { ItemRequirementsBar } from './components/ItemRequirementsBar';
 import { RecommendationBanner } from './components/RecommendationBanner';
 import { QuotationModal } from './components/QuotationModal';
 import { ComparisonTable } from './components/ComparisonTable';
 import { CostBreakdownChart } from './components/CostBreakdownChart';
 import { HistoryView } from './components/HistoryView';
+
+const THEME_STORAGE_KEY = 'true_cost_compare_theme_v2';
+
+function getInitialTheme(): ThemeMode {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'dark' || saved === 'black' || saved === 'light') return saved;
+    return 'light';
+  } catch {
+    return 'light';
+  }
+}
 
 interface NoticeState {
   tone: 'success' | 'error';
@@ -36,6 +54,22 @@ interface NoticeState {
 
 function TrueCostCompareApp() {
   const [activeView, setActiveView] = useState<ActiveView>('compare');
+  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('dark', theme === 'dark');
+    root.classList.toggle('black', theme === 'black');
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme]);
+
+  const handleSelectTheme = useCallback((nextTheme: ThemeMode) => {
+    setTheme(nextTheme);
+  }, []);
 
   // Active comparison draft state
   const [comparisonId, setComparisonId] = useState<string>(() => SAMPLE_COMPARISONS[0].id);
@@ -71,7 +105,7 @@ function TrueCostCompareApp() {
   }, []);
 
   useEffect(() => {
-    if (!notice) return;
+    if (!notice || notice.tone === 'error') return;
     const timer = window.setTimeout(() => setNotice(null), 4500);
     return () => window.clearTimeout(timer);
   }, [notice]);
@@ -337,8 +371,8 @@ function TrueCostCompareApp() {
     try {
       await signInWithGoogle();
       showNotice('success', 'Signed in. Past comparisons can now sync across devices.');
-    } catch {
-      showNotice('error', 'Sign-in was cancelled or blocked.');
+    } catch (error) {
+      showNotice('error', getAuthErrorMessage(error));
     } finally {
       setIsSigningIn(false);
     }
@@ -355,7 +389,7 @@ function TrueCostCompareApp() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9FB] text-[#111827]">
+    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] transition-colors">
       <Header
         activeView={activeView}
         onChangeView={setActiveView}
@@ -365,25 +399,37 @@ function TrueCostCompareApp() {
         onSignIn={handleSignIn}
         onSignOut={handleSignOut}
         isSigningIn={isSigningIn}
+        theme={theme}
+        onSelectTheme={handleSelectTheme}
       />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9 space-y-6">
         {notice && (
           <div
-            role="status"
-            aria-live="polite"
-            className={`flex items-center gap-2.5 px-4 py-3 text-sm rounded-lg border ${
+            role={notice.tone === 'error' ? 'alert' : 'status'}
+            aria-live={notice.tone === 'error' ? 'assertive' : 'polite'}
+            className={`flex items-start justify-between gap-2.5 px-4 py-3 text-sm rounded-lg border ${
               notice.tone === 'success'
-                ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#15803D]'
-                : 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
+                ? 'bg-[var(--success-bg)] border-[var(--success-border)] text-[var(--success-text)]'
+                : 'bg-[var(--danger-bg)] border-[var(--danger-border)] text-[var(--danger-text)]'
             }`}
           >
-            {notice.tone === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-            ) : (
-              <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-            )}
-            <span>{notice.message}</span>
+            <div className="flex items-start gap-2.5 min-w-0">
+              {notice.tone === 'success' ? (
+                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+              ) : (
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+              )}
+              <span className="break-words">{notice.message}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setNotice(null)}
+              aria-label="Dismiss message"
+              className="shrink-0 p-0.5 rounded hover:bg-[var(--bg-hover)] cursor-pointer"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
           </div>
         )}
 
@@ -392,13 +438,13 @@ function TrueCostCompareApp() {
             {/* Workspace Heading & Actions */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
-                <h1 className="text-2xl sm:text-3xl font-bold text-[#111827] tracking-tight text-balance">
+                <h1 className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)] tracking-tight text-balance">
                   Find the cheapest total cost
                 </h1>
-                <p className="text-sm text-[#6B7280] mt-1">
+                <p className="text-sm text-[var(--text-muted)] mt-1">
                   Compare packs needed, minimum orders, delivery, and tax in ₹ — not just unit price.
                   {hasUnsavedChanges && (
-                    <span className="text-[#B45309] font-medium"> · Unsaved changes</span>
+                    <span className="text-[var(--warning-text)] font-medium"> · Unsaved changes</span>
                   )}
                 </p>
               </div>
@@ -407,7 +453,7 @@ function TrueCostCompareApp() {
                 <button
                   type="button"
                   onClick={handleNewComparison}
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 text-sm font-medium text-[#374151] bg-white border border-[#D1D5DB] rounded-lg hover:bg-[#F3F4F6] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 text-sm font-medium text-[var(--text-secondary)] bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-lg hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <FilePlus2 className="w-4 h-4" aria-hidden="true" />
                   New
@@ -416,7 +462,7 @@ function TrueCostCompareApp() {
                   type="button"
                   onClick={handleSaveComparison}
                   disabled={isSaving}
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 text-sm font-medium text-[#0F4C5C] bg-white border border-[#0F4C5C]/30 rounded-lg hover:bg-[#0F4C5C]/[0.05] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 text-sm font-medium text-[var(--accent-text)] bg-[var(--bg-surface)] border border-[var(--accent-border)] rounded-lg hover:bg-[var(--accent-soft)] transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60"
                 >
                   <Bookmark className="w-4 h-4" aria-hidden="true" />
                   {isSaving
@@ -428,7 +474,7 @@ function TrueCostCompareApp() {
                 <button
                   type="button"
                   onClick={handleOpenAddModal}
-                  className="col-span-2 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 text-sm font-medium text-white bg-[#0F4C5C] rounded-lg hover:bg-[#0B3B47] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className="col-span-2 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 text-sm font-medium text-[var(--accent-ink)] bg-[var(--accent)] rounded-lg hover:bg-[var(--accent-hover)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Plus className="w-4 h-4" aria-hidden="true" />
                   Add Quotation
@@ -437,32 +483,35 @@ function TrueCostCompareApp() {
             </div>
 
             {/* Related item quotation switcher */}
-            <div
-              role="group"
-              aria-label="Compare related items"
-              className="flex items-center gap-2 overflow-x-auto pb-1 -mb-1"
-            >
-              <span className="text-xs font-medium text-[#6B7280] whitespace-nowrap shrink-0 mr-1">
-                Related items:
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+              <span className="text-xs font-medium text-[var(--text-muted)] whitespace-nowrap shrink-0">
+                Related items
               </span>
-              {SAMPLE_COMPARISONS.map((preset) => {
-                const isActive = comparisonId === preset.id;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => handleSelectSampleItem(preset)}
-                    aria-pressed={isActive}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F4C5C] ${
-                      isActive
-                        ? 'bg-[#0F4C5C] text-white border-[#0F4C5C]'
-                        : 'bg-white text-[#374151] border-[#D1D5DB] hover:bg-[#F3F4F6]'
-                    }`}
-                  >
-                    {preset.shortLabel} ({preset.quotes.length})
-                  </button>
-                );
-              })}
+              <div
+                role="group"
+                aria-label="Compare related items"
+                className="flex items-center gap-1 p-1 bg-[var(--bg-subtle)] border border-[var(--border-subtle)] rounded-lg overflow-x-auto max-w-full"
+              >
+                {SAMPLE_COMPARISONS.map((preset) => {
+                  const isActive = comparisonId === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => handleSelectSampleItem(preset)}
+                      aria-pressed={isActive}
+                      className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-ring)] ${
+                        isActive
+                          ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)]'
+                          : 'text-[var(--text-muted)] border border-transparent hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      {preset.shortLabel}{' '}
+                      <span className="tabular-nums opacity-70">({preset.quotes.length})</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <ItemRequirementsBar
@@ -516,8 +565,8 @@ function TrueCostCompareApp() {
         )}
       </main>
 
-      <footer className="border-t border-[#E5E7EB] bg-white mt-auto">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B7280]">
+      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] mt-auto transition-colors">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
           <span>True Cost Compare · All amounts in Indian Rupees (₹)</span>
           <span>Blank delivery or tax is shown as &ldquo;Not confirmed&rdquo;, never zero.</span>
         </div>

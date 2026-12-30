@@ -115,7 +115,7 @@ export function QuotationModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#111827]/45 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--bg-overlay)] backdrop-blur-[2px]"
       role="presentation"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -125,17 +125,17 @@ export function QuotationModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="quotation-modal-title"
-        className="w-full max-w-lg bg-white border border-[#E5E7EB] rounded-xl shadow-xl max-h-[92vh] overflow-y-auto"
+        className="w-full max-w-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl shadow-2xl max-h-[92vh] overflow-y-auto"
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E7EB]">
-          <h2 id="quotation-modal-title" className="text-lg font-semibold text-[#111827]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border-subtle)]">
+          <h2 id="quotation-modal-title" className="text-lg font-semibold text-[var(--text-primary)]">
             {editingQuote ? 'Edit supplier quotation' : 'Add supplier quotation'}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close quotation form"
-            className="p-2 -mr-2 text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] rounded-lg transition-colors cursor-pointer"
+            className="p-2 -mr-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] rounded-lg transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -145,7 +145,7 @@ export function QuotationModal({
           <div>
             <label
               htmlFor="q-supplier-name"
-              className="block text-sm font-medium text-[#374151] mb-1.5"
+              className="block text-sm font-medium text-[var(--text-secondary)] mb-1.5"
             >
               Supplier name
             </label>
@@ -161,14 +161,14 @@ export function QuotationModal({
                 if (errors.supplierName) setErrors((prev) => ({ ...prev, supplierName: undefined }));
               }}
               placeholder="e.g. Bharat Pack Solutions"
-              className={`w-full h-11 px-3.5 text-sm text-[#111827] bg-white border rounded-lg placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 ${
+              className={`w-full h-11 px-3.5 text-sm text-[var(--text-primary)] bg-[var(--bg-input)] border rounded-lg placeholder:text-[var(--text-placeholder)] focus:outline-none focus:ring-2 ${
                 errors.supplierName
-                  ? 'border-[#DC2626] focus:ring-[#DC2626]/20'
-                  : 'border-[#D1D5DB] focus:ring-[#0F4C5C]/25 focus:border-[#0F4C5C]'
+                  ? 'border-[var(--danger-input)] focus:ring-[var(--danger-ring)]'
+                  : 'border-[var(--border-strong)] focus:ring-[var(--accent-ring)] focus:border-[var(--accent-text)]'
               }`}
             />
             {errors.supplierName && (
-              <p className="mt-1 text-xs text-[#B91C1C]">{errors.supplierName}</p>
+              <p className="mt-1 text-xs text-[var(--danger-text)]">{errors.supplierName}</p>
             )}
           </div>
 
@@ -176,7 +176,7 @@ export function QuotationModal({
             <div>
               <label
                 htmlFor="q-pack-size"
-                className="block text-sm font-medium text-[#374151] mb-1.5"
+                className="block text-sm font-medium text-[var(--text-secondary)] mb-1.5"
               >
                 Pack size ({unitLabel} per pack)
               </label>
@@ -193,21 +193,21 @@ export function QuotationModal({
                   if (errors.packSize) setErrors((prev) => ({ ...prev, packSize: undefined }));
                 }}
                 placeholder="e.g. 25"
-                className={`w-full h-11 px-3.5 text-sm font-mono tabular-nums text-[#111827] bg-white border rounded-lg placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 ${
+                className={`w-full h-11 px-3.5 text-sm font-mono tabular-nums text-[var(--text-primary)] bg-[var(--bg-input)] border rounded-lg placeholder:text-[var(--text-placeholder)] focus:outline-none focus:ring-2 ${
                   errors.packSize
-                    ? 'border-[#DC2626] focus:ring-[#DC2626]/20'
-                    : 'border-[#D1D5DB] focus:ring-[#0F4C5C]/25 focus:border-[#0F4C5C]'
+                    ? 'border-[var(--danger-input)] focus:ring-[var(--danger-ring)]'
+                    : 'border-[var(--border-strong)] focus:ring-[var(--accent-ring)] focus:border-[var(--accent-text)]'
                 }`}
               />
               {errors.packSize && (
-                <p className="mt-1 text-xs text-[#B91C1C]">{errors.packSize}</p>
+                <p className="mt-1 text-xs text-[var(--danger-text)]">{errors.packSize}</p>
               )}
             </div>
 
             <div>
               <label
                 htmlFor="q-price-per-pack"
-                className="block text-sm font-medium text-[#374151] mb-1.5"
+                className="block text-sm font-medium text-[var(--text-secondary)] mb-1.5"
               >
                 Price per pack (₹)
               </label>
@@ -224,14 +224,14 @@ export function QuotationModal({
                   if (errors.pricePerPack) setErrors((prev) => ({ ...prev, pricePerPack: undefined }));
                 }}
                 placeholder="e.g. 1250"
-                className={`w-full h-11 px-3.5 text-sm font-mono tabular-nums text-[#111827] bg-white border rounded-lg placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 ${
+                className={`w-full h-11 px-3.5 text-sm font-mono tabular-nums text-[var(--text-primary)] bg-[var(--bg-input)] border rounded-lg placeholder:text-[var(--text-placeholder)] focus:outline-none focus:ring-2 ${
                   errors.pricePerPack
-                    ? 'border-[#DC2626] focus:ring-[#DC2626]/20'
-                    : 'border-[#D1D5DB] focus:ring-[#0F4C5C]/25 focus:border-[#0F4C5C]'
+                    ? 'border-[var(--danger-input)] focus:ring-[var(--danger-ring)]'
+                    : 'border-[var(--border-strong)] focus:ring-[var(--accent-ring)] focus:border-[var(--accent-text)]'
                 }`}
               />
               {errors.pricePerPack && (
-                <p className="mt-1 text-xs text-[#B91C1C]">{errors.pricePerPack}</p>
+                <p className="mt-1 text-xs text-[var(--danger-text)]">{errors.pricePerPack}</p>
               )}
             </div>
           </div>
@@ -240,7 +240,7 @@ export function QuotationModal({
             <div>
               <label
                 htmlFor="q-delivery-charge"
-                className="block text-sm font-medium text-[#374151] mb-1.5"
+                className="block text-sm font-medium text-[var(--text-secondary)] mb-1.5"
               >
                 Delivery charge (₹)
               </label>
@@ -257,15 +257,15 @@ export function QuotationModal({
                   if (errors.deliveryCharge) setErrors((prev) => ({ ...prev, deliveryCharge: undefined }));
                 }}
                 placeholder="Not confirmed"
-                className={`w-full h-11 px-3.5 text-sm font-mono tabular-nums text-[#111827] bg-white border rounded-lg placeholder:font-sans placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 ${
+                className={`w-full h-11 px-3.5 text-sm font-mono tabular-nums text-[var(--text-primary)] bg-[var(--bg-input)] border rounded-lg placeholder:font-sans placeholder:text-[var(--text-placeholder)] focus:outline-none focus:ring-2 ${
                   errors.deliveryCharge
-                    ? 'border-[#DC2626] focus:ring-[#DC2626]/20'
-                    : 'border-[#D1D5DB] focus:ring-[#0F4C5C]/25 focus:border-[#0F4C5C]'
+                    ? 'border-[var(--danger-input)] focus:ring-[var(--danger-ring)]'
+                    : 'border-[var(--border-strong)] focus:ring-[var(--accent-ring)] focus:border-[var(--accent-text)]'
                 }`}
               />
-              <p className="mt-1 text-xs text-[#6B7280]">
+              <p className="mt-1 text-xs text-[var(--text-muted)]">
                 {errors.deliveryCharge ? (
-                  <span className="text-[#B91C1C]">{errors.deliveryCharge}</span>
+                  <span className="text-[var(--danger-text)]">{errors.deliveryCharge}</span>
                 ) : (
                   'Leave blank if not confirmed. Type 0 if free.'
                 )}
@@ -275,7 +275,7 @@ export function QuotationModal({
             <div>
               <label
                 htmlFor="q-tax-amount"
-                className="block text-sm font-medium text-[#374151] mb-1.5"
+                className="block text-sm font-medium text-[var(--text-secondary)] mb-1.5"
               >
                 Tax amount (₹)
               </label>
@@ -292,15 +292,15 @@ export function QuotationModal({
                   if (errors.taxAmount) setErrors((prev) => ({ ...prev, taxAmount: undefined }));
                 }}
                 placeholder="Not confirmed"
-                className={`w-full h-11 px-3.5 text-sm font-mono tabular-nums text-[#111827] bg-white border rounded-lg placeholder:font-sans placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 ${
+                className={`w-full h-11 px-3.5 text-sm font-mono tabular-nums text-[var(--text-primary)] bg-[var(--bg-input)] border rounded-lg placeholder:font-sans placeholder:text-[var(--text-placeholder)] focus:outline-none focus:ring-2 ${
                   errors.taxAmount
-                    ? 'border-[#DC2626] focus:ring-[#DC2626]/20'
-                    : 'border-[#D1D5DB] focus:ring-[#0F4C5C]/25 focus:border-[#0F4C5C]'
+                    ? 'border-[var(--danger-input)] focus:ring-[var(--danger-ring)]'
+                    : 'border-[var(--border-strong)] focus:ring-[var(--accent-ring)] focus:border-[var(--accent-text)]'
                 }`}
               />
-              <p className="mt-1 text-xs text-[#6B7280]">
+              <p className="mt-1 text-xs text-[var(--text-muted)]">
                 {errors.taxAmount ? (
-                  <span className="text-[#B91C1C]">{errors.taxAmount}</span>
+                  <span className="text-[var(--danger-text)]">{errors.taxAmount}</span>
                 ) : (
                   'Leave blank if not confirmed. Type 0 if tax is zero.'
                 )}
@@ -311,7 +311,7 @@ export function QuotationModal({
           <div>
             <label
               htmlFor="q-min-order"
-              className="block text-sm font-medium text-[#374151] mb-1.5"
+              className="block text-sm font-medium text-[var(--text-secondary)] mb-1.5"
             >
               Minimum order (packs)
             </label>
@@ -328,15 +328,15 @@ export function QuotationModal({
                 if (errors.minOrderPacks) setErrors((prev) => ({ ...prev, minOrderPacks: undefined }));
               }}
               placeholder="1"
-              className={`w-full sm:w-48 h-11 px-3.5 text-sm font-mono tabular-nums text-[#111827] bg-white border rounded-lg placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 ${
+              className={`w-full sm:w-48 h-11 px-3.5 text-sm font-mono tabular-nums text-[var(--text-primary)] bg-[var(--bg-input)] border rounded-lg placeholder:text-[var(--text-placeholder)] focus:outline-none focus:ring-2 ${
                 errors.minOrderPacks
-                  ? 'border-[#DC2626] focus:ring-[#DC2626]/20'
-                  : 'border-[#D1D5DB] focus:ring-[#0F4C5C]/25 focus:border-[#0F4C5C]'
+                  ? 'border-[var(--danger-input)] focus:ring-[var(--danger-ring)]'
+                  : 'border-[var(--border-strong)] focus:ring-[var(--accent-ring)] focus:border-[var(--accent-text)]'
               }`}
             />
-            <p className="mt-1 text-xs text-[#6B7280]">
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
               {errors.minOrderPacks ? (
-                <span className="text-[#B91C1C]">{errors.minOrderPacks}</span>
+                <span className="text-[var(--danger-text)]">{errors.minOrderPacks}</span>
               ) : (
                 'Smallest number of packs this supplier will sell (use 1 if no minimum).'
               )}
@@ -344,24 +344,24 @@ export function QuotationModal({
           </div>
 
           {preview && (
-            <div className="pt-4 border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-3 text-sm">
-              <div className="text-[#4B5563] tabular-nums">
-                <span className="font-medium text-[#111827]">{preview.packsNeeded}</span>{' '}
+            <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3 text-sm">
+              <div className="text-[var(--text-secondary)] tabular-nums">
+                <span className="font-medium text-[var(--text-primary)]">{preview.packsNeeded}</span>{' '}
                 {preview.packsNeeded === 1 ? 'pack' : 'packs'}
                 <span aria-hidden="true"> · </span>
-                <span className="font-medium text-[#111827]">
+                <span className="font-medium text-[var(--text-primary)]">
                   {formatQty(preview.excessUnits)}
                 </span>{' '}
                 excess {unitLabel}
               </div>
               <div className="text-right">
-                <span className="text-xs text-[#6B7280] mr-2">Total cost</span>
+                <span className="text-xs text-[var(--text-muted)] mr-2">Total cost</span>
                 {preview.totalCost !== null ? (
-                  <span className="font-mono font-semibold tabular-nums text-[#111827]">
+                  <span className="font-mono font-semibold tabular-nums text-[var(--text-primary)]">
                     {formatINR(preview.totalCost)}
                   </span>
                 ) : (
-                  <span className="font-medium text-[#B45309]">Not confirmed</span>
+                  <span className="font-medium text-[var(--warning-text)]">Not confirmed</span>
                 )}
               </div>
             </div>
@@ -371,13 +371,13 @@ export function QuotationModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 text-sm font-medium text-[#374151] border border-[#D1D5DB] rounded-lg hover:bg-[#F3F4F6] transition-colors cursor-pointer whitespace-nowrap"
+              className="px-4 py-2.5 text-sm font-medium text-[var(--text-secondary)] border border-[var(--border-strong)] bg-[var(--bg-surface)] rounded-lg hover:bg-[var(--bg-hover)] transition-colors cursor-pointer whitespace-nowrap"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2.5 text-sm font-medium text-white bg-[#0F4C5C] rounded-lg hover:bg-[#0B3B47] transition-colors cursor-pointer whitespace-nowrap"
+              className="px-5 py-2.5 text-sm font-medium text-[var(--accent-ink)] bg-[var(--accent)] rounded-lg hover:bg-[var(--accent-hover)] transition-colors cursor-pointer whitespace-nowrap"
             >
               {editingQuote ? 'Save changes' : 'Add Quotation'}
             </button>
